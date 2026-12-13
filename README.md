@@ -1,75 +1,57 @@
-# GD Clone
+﻿# Mini Drive
 
-Mini Google Drive clone assessment. This repository currently contains the **Phase 0 project setup** only: an independent React/Material UI client, an independent Express/TypeScript server, and design documents. Folder, PDF, MongoDB connection, and API features will be added in later phases.
+A single-user Google Drive style assessment app built with React, Material UI, Express, Mongoose, and local, Firebase, or Cloudinary PDF storage.
+
+## Features
+
+Create, rename, and recursively delete nested folders. Navigate with a collapsible sidebar and breadcrumbs. Upload PDFs up to 10 MB, view their name, size, and date, then preview or download them. Search within the current folder, sort PDFs, and switch between list and grid views. The selected folder is stored in the URL. A saved theme toggle switches between light and dark layouts.
 
 ## Prerequisites
 
-- Node.js 20.19+ (or 22.12+) and npm
-- MongoDB will be needed when the database phase begins; it is not required for the Phase 0 smoke check.
+Node.js 22.12+, npm, and MongoDB. Local storage needs a writable upload directory; Firebase or Cloudinary storage needs configured server credentials. This demo has no authentication; do not expose it as a public multi-user service.
 
-## Install and run
+## Run locally
 
-Install and run the client in one PowerShell terminal:
-
-```powershell
-cd client
-npm install
-npm run dev
-```
-
-Install and run the server in another PowerShell terminal:
+In separate terminals:
 
 ```powershell
 cd server
-npm install
+npm ci
 Copy-Item .env.example .env
 npm run dev
 ```
 
-Open `http://localhost:5173` for the client. The server health endpoint is `http://localhost:4000/api/health` and should return `{"status":"ok"}`. Stop each process with Ctrl+C. The two folders have separate `package.json`, `package-lock.json`, and `node_modules`.
-
-## Verify Phase 0
-
 ```powershell
 cd client
-npm run build
-npm run lint
-cd ..\server
-npm run build
+npm ci
+npm run dev
 ```
 
-The builds check the TypeScript client and server and create ignored `dist/` directories. There are no feature tests yet because no product features have been implemented.
+Open http://localhost:5173. The client proxies `/api` to http://localhost:4000. Set `MONGODB_URI`, `PORT`, `CLIENT_ORIGIN`, and `UPLOAD_DIR` in `server/.env` as needed. Local uploads persist under `UPLOAD_DIR`; keep that directory backed up together with MongoDB metadata. For cloud uploads, see the [Cloudinary](docs/CLOUDINARY_STORAGE.md) or [Firebase](docs/FIREBASE_STORAGE.md) setup guide.
 
-## Environment
-
-Copy `server/.env.example` to `server/.env` for local development. The `.env` file is ignored by Git. `PORT` and `CLIENT_ORIGIN` are used in Phase 0; `MONGODB_URI` and `UPLOAD_DIR` are reserved for later phases.
-
-## Design documents
-
-- [PRD](docs/PRD.md)
-- [System design](docs/ARCHITECTURE.md)
-- [Database design](docs/DATA_MODEL.md)
-- [API contract](docs/API_CONTRACT.md)
-
-## Server setup commands
-
-The independent server was prepared with these commands from `server/`:
+## Verification
 
 ```powershell
-npm init -y
-npm install express mongoose cors multer dotenv
-npm install -D typescript tsx @types/node @types/express @types/cors @types/multer
+cd server
+npm test
+npm run lint
+npm run build
+npm run format:check
+cd ..\client
+npm test
+npm run lint
+npm run build
+npm run format:check
 ```
 
-`package.json` scripts, `tsconfig.json`, `.gitignore`, `.env.example`, and the minimal health-check server were then configured. No folder or PDF features were implemented.
+For the persisted API integration test, set `TEST_MONGODB_URI` to an isolated MongoDB instance before `npm test`. The test creates and drops its own uniquely named database. Without it, pure validation and route tests run and the persisted test is skipped. See the [assignment checklist](docs/ASSESSMENT_CHECKLIST.md) for the feature-by-feature comparison, [setup artifacts](docs/SETUP_ARTIFACTS.md) for generated files and folders, and [interview questions](docs/INTERVIEW_QA.md) for an explanation of the design.
 
-## Suggested Git milestones
+## Architecture
 
-1. `chore: scaffold client and server` — this Phase 0 setup.
-2. `feat: add folder persistence and API`.
-3. `feat: add PDF upload and delivery`.
-4. `feat: build folder navigation UI`.
-5. `test: verify core flows`.
-6. `chore: prepare deployment and submission`.
+The API stores folder and file metadata in MongoDB and PDF bytes under generated names in local, Firebase, or Cloudinary storage. It returns only public metadata and streams PDF bytes through ID based routes. React Router keeps the selected folder in the URL. The client caches a flat folder tree and fetches immediate contents for navigation. UI controls, API calls, and formatting/validation utilities live in separate modules. See [API contract](docs/API_CONTRACT.md), [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), and [testing](docs/TESTING.md).
 
-Each milestone should build and pass its relevant checks before you commit it.
+For production, serve the built client and route `/api` to the Express server on the same origin. The Vite proxy is only for local development. If local file records remain, persist `UPLOAD_DIR` and back it up together with MongoDB.
+
+## Limitations
+
+PDF validation checks extension, MIME, size, and the `%PDF-` signature; it is not malware scanning or full PDF parsing. Folder deletion removes metadata before attempting physical file cleanup; failed cleanup is logged and requires manual reconciliation. Concurrent edits during deletion are not transactionally isolated on a standalone MongoDB server. A production multi-user service needs authentication, authorization, persistent object storage, and stronger deletion coordination.

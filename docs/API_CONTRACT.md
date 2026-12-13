@@ -1,11 +1,11 @@
 # API Contract: Mini Google Drive Clone
 
-**Status:** Draft for review  
+**Status:** Implemented
 **Version:** 0.1  
 **Inputs:** [PRD](./PRD.md), [System Design](./ARCHITECTURE.md), [Database Design](./DATA_MODEL.md)  
 **Base path:** `/api/v1`
 
-This document defines the HTTP agreement between the React client and Express server. It is not route implementation code.
+This document defines the implemented HTTP agreement between the React client and Express server.
 
 ## 1. Conventions
 
@@ -48,6 +48,7 @@ This document defines the HTTP agreement between the React client and Express se
 
 | Method | Path | Purpose | Success |
 | --- | --- | --- | --- |
+| `GET` | `/api/v1/health` | Check API and MongoDB readiness | `200` |
 | `GET` | `/api/v1/folders` | Load all folders for the sidebar tree | `200` |
 | `GET` | `/api/v1/contents` | Load direct subfolders and PDFs at a location | `200` |
 | `POST` | `/api/v1/folders` | Create a folder | `201` |
@@ -58,6 +59,10 @@ This document defines the HTTP agreement between the React client and Express se
 | `GET` | `/api/v1/files/:fileId/download` | Download PDF | `200` PDF stream |
 
 ## 3. Folder and navigation endpoints
+
+### `GET /api/v1/health`
+
+Returns `{ "status": "ok" }` with `200` when MongoDB is connected, or `{ "status": "unavailable" }` with `503` when it is not. `/api/health` remains available for the original scaffold URL.
 
 ### `GET /api/v1/folders`
 
@@ -132,7 +137,7 @@ Content type: `multipart/form-data`.
 
 | Form field | Required | Meaning |
 | --- | --- | --- |
-| `file` | Yes | One PDF, maximum 20 MB. |
+| `file` | Yes | One PDF, maximum 10 MB. |
 | `folderId` | No | Destination folder ID; omit for My Drive. |
 
 The server validates the destination folder, upload size, declared type, and file content. A filename ending in `.pdf` alone is not sufficient. Duplicate original filenames are allowed.
@@ -166,7 +171,7 @@ Example:
 | --- | --- | --- |
 | `400` | `INVALID_INPUT`, `INVALID_ID`, `INVALID_FOLDER_NAME`, `FILE_REQUIRED` | Malformed request, rejected name, or missing upload. |
 | `404` | `FOLDER_NOT_FOUND`, `FILE_NOT_FOUND` | Valid ID does not identify a current item. |
-| `413` | `FILE_TOO_LARGE` | PDF exceeds 20 MB. |
+| `413` | `FILE_TOO_LARGE` | PDF exceeds 10 MB. |
 | `415` | `UNSUPPORTED_FILE_TYPE` | Upload is non-PDF or fails PDF content validation. |
 | `503` | `FILE_UNAVAILABLE`, `SERVICE_UNAVAILABLE` | Stored bytes or a required dependency is unavailable. |
 | `500` | `INTERNAL_ERROR` | Unexpected server failure. |

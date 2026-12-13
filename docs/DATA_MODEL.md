@@ -1,6 +1,6 @@
 # Database Design: Mini Google Drive Clone
 
-**Status:** Draft for review  
+**Status:** Implemented
 **Version:** 0.1  
 **Inputs:** [PRD](./PRD.md), [System Design](./ARCHITECTURE.md)  
 **Database:** MongoDB with Mongoose
@@ -29,6 +29,7 @@ erDiagram
         ObjectId folderId
         string originalName
         string storageKey
+        string storageProvider
         number sizeBytes
         string mimeType
         date createdAt
@@ -71,7 +72,8 @@ The diagram expresses **application-level references**. MongoDB does not enforce
 | `folderId` | ObjectId or `null` | Yes | Location containing the PDF. `null` means My Drive. |
 | `originalName` | String | Yes | User-facing filename for listing and download. Never trusted as a disk path. |
 | `storageKey` | String | Yes | Generated unique key understood by the storage adapter. Never exposed as a user-entered path. |
-| `sizeBytes` | Number | Yes | Actual stored PDF size, greater than zero and at most 20 MB. |
+| `storageProvider` | `local`, `firebase`, or `cloudinary` | Yes | Identifies where bytes are stored. Existing records without this field are treated as local. |
+| `sizeBytes` | Number | Yes | Actual stored PDF size, greater than zero and at most 10 MB. |
 | `mimeType` | String | Yes | Validated PDF MIME type, normally `application/pdf`. MIME alone is not sufficient proof of file content. |
 | `createdAt` | Date | Yes | Upload timestamp displayed in the UI. |
 | `updatedAt` | Date | Yes | Metadata update timestamp; included for consistency even though PDF editing is out of scope. |
@@ -80,7 +82,7 @@ The diagram expresses **application-level references**. MongoDB does not enforce
 
 - `folderId` must be `null` or identify an existing folder at upload time.
 - Duplicate `originalName` values are allowed. The generated `storageKey` prevents collisions.
-- Only metadata is stored in MongoDB. PDF bytes are stored through the storage adapter.
+- Only metadata is stored in MongoDB. PDF bytes are stored on local disk under generated keys.
 - The backend validates size and content before accepting the PDF.
 - The client obtains preview/download content using `_id`, not `storageKey` or an absolute file path.
 
@@ -88,7 +90,7 @@ The diagram expresses **application-level references**. MongoDB does not enforce
 
 | Index | Purpose |
 | --- | --- |
-| `{ folderId: 1, createdAt: -1 }` | List a location's PDFs, newest first. |
+| `{ folderId: 1, createdAt: -1, _id: -1 }` | List a location's PDFs newest first with stable tie ordering. |
 | `{ storageKey: 1 }`, unique | Prevent accidental reuse of a storage key. |
 
 ## 4. Read patterns
@@ -125,7 +127,7 @@ All reads must handle missing IDs. A directly requested deleted folder returns a
 3. Remove the matching MongoDB metadata, then remove the corresponding stored PDFs.
 4. If storage cleanup fails, log the keys and reconcile them later. A metadata record should never remain visible for a folder reported as deleted.
 
-MongoDB metadata changes should be grouped in a transaction **when the MongoDB deployment supports transactions**. A local standalone MongoDB setup must not silently assume transaction support. The exact implementation and fallback are decided during the backend plan. MongoDB and external PDF storage cannot participate in one shared transaction.
+The current implementation uses separate delete operations so it works with standalone MongoDB. A failure between metadata operations can leave partial data; a production deployment would use a replica set transaction or a recoverable deletion workflow. MongoDB and local PDF storage cannot participate in one shared transaction.
 
 ## 6. Example documents
 

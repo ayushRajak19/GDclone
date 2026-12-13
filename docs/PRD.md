@@ -4,7 +4,7 @@
 
 **Version:** 1.0
 **Date:** 12 December 2026
-**Status:** Draft for project-owner review
+**Status:** Assessment scope with documented demo decisions
 **Project Type:** Full-Stack Technical Assessment
 **Source:** `C:\Users\rainb\Downloads\Assignment (1).pdf`
 
@@ -18,7 +18,7 @@ The application should closely resemble Google Drive in appearance and navigatio
 
 ### What comes from the assessment vs. our decisions
 
-The assessment explicitly asks for the MERN/Material UI stack, nested folders, a collapsible tree, folder rename/delete, PDF upload/list/preview/download, and breadcrumbs. Local file storage is acceptable for a demo; cloud storage is a bonus. The **20 MB limit**, duplicate-name policy, virtual root, cascade deletion behavior, and hosted demo target are our proposed product decisions. They should be confirmed with the project owner before implementation.
+The assessment explicitly asks for the MERN/Material UI stack, nested folders, a collapsible tree, folder rename/delete, PDF upload/list/preview/download, and breadcrumbs. Local file storage is acceptable for a demo; cloud storage is a bonus. This implementation uses a 10 MB limit, allows duplicate names, represents My Drive as a virtual root, and recursively deletes folder contents.
 
 ### 1.1 Technology Stack
 
@@ -117,7 +117,7 @@ The application will operate as a single-user demonstration.
 | Parameter                    | Specification                    |
 | ---------------------------- | -------------------------------- |
 | Supported format             | PDF                              |
-| Maximum file size            | 20 MB per file                   |
+| Maximum file size            | 10 MB per file                   |
 | Duplicate filenames          | Allowed                          |
 | Display name                 | Original filename                |
 | Internal file identification | Unique identifier                |
@@ -201,7 +201,7 @@ The following scenarios must be verified before submission.
 | TC-06   | Delete a folder containing subfolders and PDFs     | All associated items are removed after confirmation.                         |
 | TC-07   | Upload a valid PDF                                 | File appears with correct metadata.                                          |
 | TC-08   | Upload a non-PDF file                              | File is rejected with an appropriate message.                                |
-| TC-09   | Upload a file exceeding 20 MB                      | Upload is rejected without creating an incomplete file entry.                |
+| TC-09   | Upload a file exceeding 10 MB                      | Upload is rejected without creating an incomplete file entry.                |
 | TC-10   | Preview an uploaded PDF                            | Correct document opens.                                                      |
 | TC-11   | Download an uploaded PDF                           | Original file downloads successfully.                                        |
 | TC-12   | Refresh the application                            | Existing folders and files remain available.                                 |
