@@ -27,7 +27,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. The client proxies `/api` to http://localhost:4000. Set `MONGODB_URI`, `PORT`, `CLIENT_ORIGIN`, and `UPLOAD_DIR` in `server/.env` as needed. Local uploads persist under `UPLOAD_DIR`; keep that directory backed up together with MongoDB metadata. For cloud uploads, see the [Cloudinary setup guide](docs/CLOUDINARY_STORAGE.md).
+Open http://localhost:5173. The client proxies `/api` to http://localhost:4000. Set `MONGODB_URI`, `PORT`, `CLIENT_ORIGIN`, and `UPLOAD_DIR` in `server/.env` as needed. Local uploads persist under `UPLOAD_DIR`; keep that directory backed up together with MongoDB metadata. For Cloudinary storage, set `STORAGE_PROVIDER=cloudinary` and `CLOUDINARY_URL` in `server/.env`.
 
 ## Verification
 
@@ -44,7 +44,7 @@ npm run format:check
 
 ## Architecture
 
-The API stores folder and file metadata in MongoDB and PDF bytes under generated names in local or Cloudinary storage. It returns only public metadata and streams PDF bytes through ID based routes. React Router keeps the selected folder in the URL. The client caches a flat folder tree and fetches immediate contents for navigation. UI controls, API calls, and formatting/validation utilities live in separate modules. See [API contract](docs/API_CONTRACT.md), [architecture](docs/ARCHITECTURE.md), and [data model](docs/DATA_MODEL.md).
+The API stores folder and file metadata in MongoDB and PDF bytes under generated names in local or Cloudinary storage. It returns only public metadata and streams PDF bytes through ID based routes. React Router keeps the selected folder in the URL. The client caches a flat folder tree and fetches immediate contents for navigation. UI controls, API calls, and formatting/validation utilities live in separate modules.
 
 ## Project layout
 
@@ -63,7 +63,6 @@ server/src/
   routes/              HTTP routes
   services/            Drive operations
   storage/             Local and Cloudinary storage adapters
-docs/                  Product, API, and architecture notes
 ```
 
 For production, serve the built client and route `/api` to the Express server on the same origin. The Vite proxy is only for local development. If local file records remain, persist `UPLOAD_DIR` and back it up together with MongoDB.
