@@ -1,6 +1,6 @@
 import { Box, IconButton, ListItemButton, ListItemIcon, ListItemText } from '@mui/material'
 import { ArrowDropDown, ArrowRight, FolderOpenOutlined, FolderOutlined } from '@mui/icons-material'
-import type { Folder } from './api'
+import type { Folder } from '../api'
 
 export function FolderTree({
   folders,
@@ -30,7 +30,6 @@ export function FolderTree({
             pl: 1 + depth * 2,
             mr: 1,
             borderRadius: '0 20px 20px 0',
-            bgcolor: selected === folder.id ? 'action.selected' : 'transparent',
           }}
         >
           {folders.some((item) => item.parentId === folder.id) ? (
@@ -51,10 +50,9 @@ export function FolderTree({
             onClick={() => navigate(folder.id)}
             sx={{
               minWidth: 0,
-              borderRadius: '0 20px 20px 0',
+              borderRadius: '20px',
               py: 0.5,
               pl: 0.5,
-              '&.Mui-selected': { bgcolor: 'transparent' },
             }}
           >
             <ListItemIcon sx={{ minWidth: 32 }}>

@@ -9,7 +9,7 @@ import {
   DialogTitle,
   TextField,
 } from '@mui/material'
-import type { Folder } from './api'
+import type { Folder } from '../api'
 
 export type FolderDialogMode = 'create' | 'rename' | 'delete' | null
 

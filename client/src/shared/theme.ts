@@ -10,14 +10,14 @@ export function createDriveTheme(mode: ColorMode) {
       primary: { main: dark ? '#a8c7fa' : '#0b57d0' },
       error: { main: dark ? '#f2b8b5' : '#b3261e' },
       background: {
-        default: dark ? '#131314' : '#f8fafd',
-        paper: dark ? '#1e1f20' : '#fff',
+        default: dark ? '#1b1b1b' : '#f8fafd',
+        paper: dark ? '#131314' : '#fff',
       },
       text: {
         primary: dark ? '#e3e3e3' : '#202124',
         secondary: dark ? '#c4c7c5' : '#5f6368',
       },
-      divider: dark ? '#444746' : '#dadce0',
+      divider: dark ? '#383a3d' : '#dadce0',
     },
     shape: { borderRadius: 12 },
     typography: { fontFamily: 'Roboto, Arial, sans-serif' },

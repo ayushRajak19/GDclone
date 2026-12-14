@@ -14,7 +14,7 @@ import {
   Menu as MenuIcon,
   Search,
 } from '@mui/icons-material'
-import type { ColorMode } from './theme'
+import type { ColorMode } from '../../../shared/theme'
 
 type Props = {
   search: string
@@ -23,21 +23,6 @@ type Props = {
   busy: boolean
   colorMode: ColorMode
   onToggleColorMode: () => void
-}
-
-function DriveMark() {
-  return (
-    <Box
-      component="svg"
-      viewBox="0 0 64 56"
-      aria-hidden="true"
-      sx={{ width: 36, height: 32, flex: 'none' }}
-    >
-      <path fill="#00875a" d="M22 1h20L21 38H1z" />
-      <path fill="#ffba00" d="M1 38 11 55h42L43 38z" />
-      <path fill="#2684fc" d="M42 1 63 38 53 55 32 18z" />
-    </Box>
-  )
 }
 
 export function DriveHeader({
@@ -53,9 +38,9 @@ export function DriveHeader({
       position="static"
       elevation={0}
       color="transparent"
-      sx={{ bgcolor: 'background.default', borderBottom: 1, borderColor: 'divider' }}
+      sx={{ bgcolor: 'background.default' }}
     >
-      <Toolbar sx={{ minHeight: 72, gap: 2, px: { xs: 1.5, md: 3 } }}>
+      <Toolbar sx={{ minHeight: '64px !important', gap: { xs: 1, md: 2 }, px: { xs: 1.5, md: 2 } }}>
         <IconButton
           onClick={onOpenNavigation}
           sx={{ display: { md: 'none' } }}
@@ -72,10 +57,15 @@ export function DriveHeader({
             flexShrink: 0,
           }}
         >
-          <DriveMark />
+          <Box
+            component="img"
+            src="/drive-logo.webp"
+            alt=""
+            sx={{ width: 38, height: 38, objectFit: 'contain', flex: 'none' }}
+          />
           <Typography
             component="span"
-            sx={{ fontSize: 22, color: 'text.secondary', letterSpacing: '-0.3px' }}
+            sx={{ fontSize: 22, color: 'text.secondary', letterSpacing: '-0.4px' }}
           >
             Drive
           </Typography>
@@ -86,10 +76,10 @@ export function DriveHeader({
             borderRadius: '28px',
             display: 'flex',
             alignItems: 'center',
-            width: { xs: '100%', md: 'min(720px, 60vw)' },
+            width: { xs: '100%', md: 'min(720px, 58vw)' },
             maxWidth: 720,
             minWidth: 0,
-            px: 1.5,
+            px: 2,
             height: 48,
             '&:focus-within': { boxShadow: '0 1px 4px #0002', bgcolor: 'background.paper' },
           }}

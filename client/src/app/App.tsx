@@ -10,14 +10,14 @@ import {
   ThemeProvider,
 } from '@mui/material'
 import { CloudUploadOutlined, FolderOutlined } from '@mui/icons-material'
-import { api, type Contents, type Folder } from './api'
-import { DriveHeader } from './DriveHeader'
-import { DriveSidebar } from './DriveSidebar'
-import { DriveContents } from './DriveContents'
-import { FolderDialog, type FolderDialogMode } from './FolderDialog'
-import { folderPath, validateUpload } from './utils/drive'
+import { api, type Contents, type Folder } from '../features/drive/api'
+import { DriveHeader } from '../features/drive/components/DriveHeader'
+import { DriveSidebar } from '../features/drive/components/DriveSidebar'
+import { DriveContents } from '../features/drive/components/DriveContents'
+import { FolderDialog, type FolderDialogMode } from '../features/drive/components/FolderDialog'
+import { folderPath, validateUpload } from '../features/drive/utils/drive'
 import { BrowserRouter, useSearchParams } from 'react-router'
-import { createDriveTheme, type ColorMode } from './theme'
+import { createDriveTheme, type ColorMode } from '../shared/theme'
 
 function DriveApp({
   colorMode,
@@ -175,7 +175,7 @@ function DriveApp({
         sx={{
           display: { xs: 'none', md: 'block' },
           width: 256,
-          '& .MuiDrawer-paper': { width: 256, top: 73, bgcolor: 'background.default', border: 0 },
+          '& .MuiDrawer-paper': { width: 256, top: 64, bgcolor: 'background.default', border: 0 },
         }}
       >
         {sidebar}
@@ -188,7 +188,6 @@ function DriveApp({
         {sidebar}
       </Drawer>
       <DriveContents
-        folderId={folderId}
         ancestors={ancestors}
         contents={contents}
         loading={

@@ -19,11 +19,11 @@ import {
   Typography,
 } from '@mui/material'
 import { FileRow } from './FileRow'
-import type { Contents, Folder } from './api'
-import { sortFiles, type SortKey } from './utils/drive'
+import { FolderRow } from './FolderRow'
+import type { Contents, Folder } from '../api'
+import { sortFiles, type SortKey } from '../utils/drive'
 
 type Props = {
-  folderId: string | null
   ancestors: Folder[]
   contents: Contents | null
   loading: boolean
@@ -38,7 +38,6 @@ type Props = {
 }
 
 export function DriveContents({
-  folderId,
   ancestors,
   contents,
   loading,
@@ -53,24 +52,31 @@ export function DriveContents({
 }: Props) {
   const [view, setView] = useState<'list' | 'grid'>('list')
   const [sort, setSort] = useState<SortKey>('date')
+  const [typeFilter, setTypeFilter] = useState<'all' | 'folders' | 'pdfs'>('all')
   const term = search.trim().toLocaleLowerCase()
   const folders = (contents?.folders ?? [])
-    .filter((folder) => folder.name.toLocaleLowerCase().includes(term))
+    .filter((folder) => typeFilter !== 'pdfs' && folder.name.toLocaleLowerCase().includes(term))
     .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
   const files = sortFiles(
-    (contents?.files ?? []).filter((file) => file.originalName.toLocaleLowerCase().includes(term)),
+    (contents?.files ?? []).filter(
+      (file) => typeFilter !== 'folders' && file.originalName.toLocaleLowerCase().includes(term),
+    ),
     sort,
   )
   const empty = Boolean(contents) && folders.length === 0 && files.length === 0
-  const itemCount = (contents?.folders.length ?? 0) + (contents?.files.length ?? 0)
+  const filtered = Boolean(term) || typeFilter !== 'all'
+  const itemCount = folders.length + files.length
 
   return (
-    <Box component="main" sx={{ ml: { md: '256px' }, p: { xs: 1, sm: 2, md: 3 }, minWidth: 0 }}>
+    <Box
+      component="main"
+      sx={{ ml: { md: '256px' }, p: { xs: 1, sm: 1.5, md: 2 }, pt: { xs: 1, md: 0 }, minWidth: 0 }}
+    >
       <Box
         sx={{
           bgcolor: 'background.paper',
-          borderRadius: 4,
-          minHeight: 'calc(100vh - 104px)',
+          borderRadius: '16px',
+          minHeight: 'calc(100vh - 80px)',
           px: { xs: 2, sm: 3 },
           py: 2.5,
         }}
@@ -117,39 +123,7 @@ export function DriveContents({
               </Button>
             ))}
           </Breadcrumbs>
-          <Tooltip title="Refresh">
-            <IconButton onClick={onRefresh} aria-label="Refresh">
-              <Refresh />
-            </IconButton>
-          </Tooltip>
-        </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 1,
-            my: 2,
-          }}
-        >
-          <Typography variant="body2" color="text.secondary">
-            {folderId ? 'Folder contents' : 'Files and folders'}
-            {contents && ` · ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
-          </Typography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <FormControl size="small">
-              <Select
-                value={sort}
-                onChange={(event) => setSort(event.target.value as SortKey)}
-                inputProps={{ 'aria-label': 'Sort files' }}
-                sx={{ minWidth: 126, height: 36, borderRadius: 5, fontSize: 13 }}
-              >
-                <MenuItem value="date">Newest</MenuItem>
-                <MenuItem value="name">Name</MenuItem>
-                <MenuItem value="size">Size</MenuItem>
-              </Select>
-            </FormControl>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
             <ToggleButtonGroup
               exclusive
               size="small"
@@ -167,6 +141,57 @@ export function DriveContents({
                 <GridViewOutlined fontSize="small" />
               </ToggleButton>
             </ToggleButtonGroup>
+            <Tooltip title="Refresh">
+              <IconButton onClick={onRefresh} aria-label="Refresh">
+                <Refresh />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        </Box>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 1,
+            my: 2,
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <FormControl size="small">
+              <Select
+                value={typeFilter}
+                onChange={(event) => setTypeFilter(event.target.value as typeof typeFilter)}
+                inputProps={{ 'aria-label': 'Filter item type' }}
+                sx={{ minWidth: 110, height: 36, borderRadius: 5, fontSize: 13 }}
+              >
+                <MenuItem value="all">Type</MenuItem>
+                <MenuItem value="folders">Folders</MenuItem>
+                <MenuItem value="pdfs">PDFs</MenuItem>
+              </Select>
+            </FormControl>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ display: { xs: 'none', sm: 'block' } }}
+            >
+              {contents && `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
+            </Typography>
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <FormControl size="small">
+              <Select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as SortKey)}
+                inputProps={{ 'aria-label': 'Sort files' }}
+                sx={{ minWidth: 126, height: 36, borderRadius: 5, fontSize: 13 }}
+              >
+                <MenuItem value="date">Newest</MenuItem>
+                <MenuItem value="name">Name</MenuItem>
+                <MenuItem value="size">Size</MenuItem>
+              </Select>
+            </FormControl>
           </Box>
         </Box>
         <Divider />
@@ -187,7 +212,50 @@ export function DriveContents({
           </Box>
         ) : (
           <>
-            {folders.length > 0 && (
+            {view === 'list' && contents && !empty && (
+              <section aria-label="Items" style={{ marginTop: 20 }}>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                      xs: 'minmax(0, 1fr) 42px',
+                      md: 'minmax(0, 1fr) 140px 42px',
+                      lg: 'minmax(0, 1fr) 150px 170px 110px 42px',
+                    },
+                    px: 1,
+                    py: 1.25,
+                    color: 'text.secondary',
+                    fontSize: 14,
+                    borderBottom: 1,
+                    borderColor: 'divider',
+                  }}
+                >
+                  <span>Name</span>
+                  <Box component="span" sx={{ display: { xs: 'none', lg: 'block' } }}>
+                    Owner
+                  </Box>
+                  <Box component="span" sx={{ display: { xs: 'none', md: 'block' } }}>
+                    Date modified
+                  </Box>
+                  <Box component="span" sx={{ display: { xs: 'none', lg: 'block' } }}>
+                    File size
+                  </Box>
+                  <span />
+                </Box>
+                {folders.map((folder) => (
+                  <FolderRow
+                    key={folder.id}
+                    folder={folder}
+                    onOpen={onNavigate}
+                    onAction={onFolderAction}
+                  />
+                ))}
+                {files.map((file) => (
+                  <FileRow key={file.id} file={file} />
+                ))}
+              </section>
+            )}
+            {view === 'grid' && folders.length > 0 && (
               <section aria-label="Folders">
                 <Typography variant="subtitle2" sx={{ mt: 3, mb: 1.25, color: 'text.secondary' }}>
                   Folders
@@ -210,61 +278,36 @@ export function DriveContents({
                 </Box>
               </section>
             )}
-            {files.length > 0 && (
+            {view === 'grid' && files.length > 0 && (
               <section aria-label="PDF files">
                 <Typography variant="subtitle2" sx={{ mt: 3, mb: 1.25, color: 'text.secondary' }}>
                   Files
                 </Typography>
-                {view === 'list' ? (
-                  <>
-                    <Box
-                      sx={{
-                        display: { xs: 'none', sm: 'grid' },
-                        gridTemplateColumns: 'minmax(0, 1fr) 90px 120px 42px',
-                        px: 2,
-                        py: 1,
-                        color: 'text.secondary',
-                        fontSize: 13,
-                        borderBottom: 1,
-                        borderColor: 'divider',
-                      }}
-                    >
-                      <span>Name</span>
-                      <span>Size</span>
-                      <span>Uploaded</span>
-                      <span />
-                    </Box>
-                    {files.map((file) => (
-                      <FileRow key={file.id} file={file} />
-                    ))}
-                  </>
-                ) : (
-                  <Box
-                    sx={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-                      gap: 1.5,
-                    }}
-                  >
-                    {files.map((file) => (
-                      <FileCard key={file.id} file={file} />
-                    ))}
-                  </Box>
-                )}
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
+                    gap: 1.5,
+                  }}
+                >
+                  {files.map((file) => (
+                    <FileCard key={file.id} file={file} />
+                  ))}
+                </Box>
               </section>
             )}
             {empty && (
               <Box sx={{ textAlign: 'center', pt: { xs: 7, sm: 9 }, color: 'text.secondary' }}>
                 <FolderOpenOutlined sx={{ fontSize: 72, color: 'text.secondary' }} />
                 <Typography variant="h6" sx={{ mt: 2, color: 'text.primary' }}>
-                  {term ? 'No matching items' : 'This folder is empty'}
+                  {filtered ? 'No matching items' : 'This folder is empty'}
                 </Typography>
                 <Typography sx={{ mt: 1 }}>
-                  {term
-                    ? 'Try a different search in this folder.'
+                  {filtered
+                    ? 'Try a different search or filter.'
                     : 'Create a folder or upload a PDF to get started.'}
                 </Typography>
-                {!term && (
+                {!filtered && (
                   <Button onClick={onCreate} sx={{ mt: 2 }}>
                     Create folder
                   </Button>

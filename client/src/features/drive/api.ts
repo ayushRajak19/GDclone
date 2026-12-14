@@ -1,4 +1,9 @@
-export type Folder = { id: string; name: string; parentId: string | null }
+export type Folder = {
+  id: string
+  name: string
+  parentId: string | null
+  updatedAt?: string
+}
 export type Pdf = { id: string; originalName: string; sizeBytes: number; createdAt: string }
 export type Contents = { currentFolder: Folder | null; folders: Folder[]; files: Pdf[] }
 const base = '/api/v1'

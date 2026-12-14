@@ -7,7 +7,7 @@ const fileSchema = new Schema(
     sizeBytes: { type: Number, required: true },
     mimeType: { type: String, required: true },
     storageKey: { type: String, required: true, unique: true },
-    storageProvider: { type: String, enum: ['local', 'firebase', 'cloudinary'], default: 'local' },
+    storageProvider: { type: String, enum: ['local', 'cloudinary'], default: 'local' },
   },
   { timestamps: true },
 )

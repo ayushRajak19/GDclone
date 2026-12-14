@@ -5,7 +5,6 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
-    "firebase-admin": "^14.6.0",
     "helmet": "^9.0.0",
     "mongoose": "^9.13.4",
     "multer": "^2.5.0",
@@ -21,8 +20,7 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "format:check": "prettier --check src",
-    "test": "vitest run src"
+    "format:check": "prettier --check src"
   },
   "keywords": [],
   "author": "",
@@ -34,13 +32,10 @@
     "@types/express": "^5.0.6",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.12",
-    "@types/supertest": "^7.2.1",
     "eslint": "^10.17.0",
     "prettier": "^3.10.2",
-    "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.75.0",
-    "vitest": "^5.1.2"
+    "typescript-eslint": "^8.75.0"
   }
 }

@@ -1,12 +1,8 @@
 import { Box, Button, IconButton, Tooltip, Typography } from '@mui/material'
-import {
-  DescriptionOutlined,
-  DownloadOutlined,
-  FolderOutlined,
-  MoreVert,
-} from '@mui/icons-material'
-import { api, type Folder, type Pdf } from './api'
-import { formatBytes, formatDate } from './utils/drive'
+import { DownloadOutlined, FolderOutlined, MoreVert } from '@mui/icons-material'
+import { api, type Folder, type Pdf } from '../api'
+import { formatBytes, formatDate } from '../utils/drive'
+import { PdfIcon } from './PdfIcon'
 
 export function FolderCard({
   folder,
@@ -22,12 +18,11 @@ export function FolderCard({
       sx={{
         display: 'flex',
         alignItems: 'center',
-        border: 1,
-        borderColor: 'divider',
+        bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#292a2c' : '#f0f4f9'),
         borderRadius: 2,
         px: 1.5,
         minHeight: 52,
-        '&:hover': { bgcolor: 'action.hover' },
+        '&:hover': { bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#34363a' : '#e8eef7') },
       }}
     >
       <FolderOutlined sx={{ color: 'text.secondary', mr: 1.5 }} />
@@ -60,16 +55,15 @@ export function FileCard({ file }: { file: Pdf }) {
   return (
     <Box
       sx={{
-        border: 1,
-        borderColor: 'divider',
+        bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#292a2c' : '#f0f4f9'),
         borderRadius: 2,
         overflow: 'hidden',
         minWidth: 0,
-        '&:hover': { bgcolor: 'action.hover' },
+        '&:hover': { bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#34363a' : '#e8eef7') },
       }}
     >
       <Box sx={{ height: 120, bgcolor: 'action.hover', display: 'grid', placeItems: 'center' }}>
-        <DescriptionOutlined sx={{ fontSize: 48, color: '#d93025' }} />
+        <PdfIcon size={52} />
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', px: 1, py: 0.5 }}>
         <Button
