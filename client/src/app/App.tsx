@@ -10,7 +10,7 @@ import {
   ThemeProvider,
 } from '@mui/material'
 import { CloudUploadOutlined, FolderOutlined } from '@mui/icons-material'
-import { api, type Contents, type Folder } from '../features/drive/api'
+import { api, type Contents, type Folder, type SearchResults } from '../features/drive/api'
 import { DriveHeader } from '../features/drive/components/DriveHeader'
 import { DriveSidebar } from '../features/drive/components/DriveSidebar'
 import { DriveContents } from '../features/drive/components/DriveContents'
@@ -39,6 +39,10 @@ function DriveApp({
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [mobileOpen, setMobileOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const [searchResults, setSearchResults] = useState<SearchResults | null>(null)
+  const [searchLoading, setSearchLoading] = useState(false)
+  const [searchError, setSearchError] = useState('')
+  const [searchVersion, setSearchVersion] = useState(0)
   const [newAnchor, setNewAnchor] = useState<HTMLElement | null>(null)
   const [actionAnchor, setActionAnchor] = useState<HTMLElement | null>(null)
   const [target, setTarget] = useState<Folder | null>(null)
@@ -48,10 +52,12 @@ function DriveApp({
   const requestId = useRef(0)
   const folderCache = useRef<Folder[] | null>(null)
   const busyRef = useRef(false)
+  const searchTerm = search.trim()
 
   const navigate = useCallback(
     (id: string | null) => {
       if (id === folderId) {
+        setSearch('')
         setMobileOpen(false)
         return
       }
@@ -95,6 +101,36 @@ function DriveApp({
     void Promise.resolve().then(() => refresh(folderId))
   }, [folderId, refresh])
 
+  useEffect(() => {
+    if (!searchTerm) return
+    if (searchTerm.length > 120) return
+    let active = true
+    const timer = window.setTimeout(() => {
+      void api
+        .search(searchTerm)
+        .then((results) => {
+          if (active) setSearchResults(results)
+        })
+        .catch((cause: unknown) => {
+          if (active) setSearchError(cause instanceof Error ? cause.message : 'Search failed.')
+        })
+        .finally(() => {
+          if (active) setSearchLoading(false)
+        })
+    }, 250)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [search, searchTerm, searchVersion])
+
+  const updateSearch = (value: string) => {
+    setSearch(value)
+    setSearchResults(null)
+    setSearchError(value.trim().length > 120 ? 'Search terms must be 120 characters or less.' : '')
+    setSearchLoading(Boolean(value.trim()) && value.trim().length <= 120)
+  }
+
   const run = async (
     task: () => Promise<unknown>,
     message: string,
@@ -108,6 +144,11 @@ function DriveApp({
       await task()
       const nextFolder = destination?.()
       await refresh(nextFolder === undefined ? folderId : nextFolder, true)
+      if (searchTerm) {
+        setSearchResults(null)
+        setSearchLoading(true)
+        setSearchVersion((version) => version + 1)
+      }
       if (nextFolder !== undefined) navigate(nextFolder)
       setNotice(message)
       setDialog(null)
@@ -164,7 +205,7 @@ function DriveApp({
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <DriveHeader
         search={search}
-        onSearch={setSearch}
+        onSearch={updateSearch}
         onOpenNavigation={() => setMobileOpen(true)}
         busy={busy}
         colorMode={colorMode}
@@ -191,17 +232,26 @@ function DriveApp({
         ancestors={ancestors}
         contents={contents}
         loading={
-          loading || (contents !== null && (contents.currentFolder?.id ?? null) !== folderId)
+          searchTerm
+            ? searchLoading
+            : loading || (contents !== null && (contents.currentFolder?.id ?? null) !== folderId)
         }
-        error={error}
+        error={searchTerm ? searchError : error}
         uploadProgress={uploadProgress}
         search={search}
+        searchResults={searchResults}
         onNavigate={navigate}
         onRefresh={() => {
+          if (searchTerm) {
+            setSearchLoading(true)
+            setSearchResults(null)
+            setSearchVersion((version) => version + 1)
+            return
+          }
           setLoading(true)
           void refresh(folderId, true)
         }}
-        onDismissError={() => setError('')}
+        onDismissError={() => (searchTerm ? setSearchError('') : setError(''))}
         onCreate={() => {
           setName('')
           setDialog('create')

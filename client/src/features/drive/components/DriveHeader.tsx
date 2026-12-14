@@ -88,8 +88,8 @@ export function DriveHeader({
           <InputBase
             value={search}
             onChange={(event) => onSearch(event.target.value)}
-            placeholder="Search in this folder"
-            inputProps={{ 'aria-label': 'Search in this folder' }}
+            placeholder="Search Drive"
+            inputProps={{ 'aria-label': 'Search Drive' }}
             sx={{ flex: 1, minWidth: 0, fontSize: 15 }}
           />
           {search && (

@@ -8,6 +8,7 @@ import {
   listFolders,
   pdfStream,
   renameFolder,
+  searchDrive,
   uploadPdf,
 } from '../services/drive.service.js'
 import { ApiError } from '../lib/errors.js'
@@ -32,6 +33,12 @@ driveRouter.get('/contents', async (req, res) => {
   if (folderId !== undefined && typeof folderId !== 'string')
     throw new ApiError(400, 'INVALID_ID', 'Invalid ID.')
   res.json({ data: await contents(folderId ?? null) })
+})
+driveRouter.get('/search', async (req, res) => {
+  const query = req.query.q
+  if (typeof query !== 'string' || !query.trim() || query.trim().length > 120)
+    throw new ApiError(400, 'INVALID_SEARCH', 'Enter a search term up to 120 characters.')
+  res.json({ data: await searchDrive(query.trim()) })
 })
 driveRouter.post('/folders', async (req, res) => {
   if (

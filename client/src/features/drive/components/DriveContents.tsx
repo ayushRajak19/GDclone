@@ -20,7 +20,7 @@ import {
 } from '@mui/material'
 import { FileRow } from './FileRow'
 import { FolderRow } from './FolderRow'
-import type { Contents, Folder } from '../api'
+import type { Contents, Folder, SearchResults } from '../api'
 import { sortFiles, type SortKey } from '../utils/drive'
 
 type Props = {
@@ -30,6 +30,7 @@ type Props = {
   error: string
   uploadProgress: number | null
   search: string
+  searchResults: SearchResults | null
   onNavigate: (id: string | null) => void
   onRefresh: () => void
   onDismissError: () => void
@@ -44,6 +45,7 @@ export function DriveContents({
   error,
   uploadProgress,
   search,
+  searchResults,
   onNavigate,
   onRefresh,
   onDismissError,
@@ -54,16 +56,15 @@ export function DriveContents({
   const [sort, setSort] = useState<SortKey>('date')
   const [typeFilter, setTypeFilter] = useState<'all' | 'folders' | 'pdfs'>('all')
   const term = search.trim().toLocaleLowerCase()
-  const folders = (contents?.folders ?? [])
-    .filter((folder) => typeFilter !== 'pdfs' && folder.name.toLocaleLowerCase().includes(term))
-    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
-  const files = sortFiles(
-    (contents?.files ?? []).filter(
-      (file) => typeFilter !== 'folders' && file.originalName.toLocaleLowerCase().includes(term),
-    ),
-    sort,
-  )
-  const empty = Boolean(contents) && folders.length === 0 && files.length === 0
+  const displayed = term ? searchResults : contents
+  const folders =
+    typeFilter === 'pdfs'
+      ? []
+      : [...(displayed?.folders ?? [])].sort(
+          (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
+        )
+  const files = typeFilter === 'folders' ? [] : sortFiles(displayed?.files ?? [], sort)
+  const empty = Boolean(displayed) && folders.length === 0 && files.length === 0
   const filtered = Boolean(term) || typeFilter !== 'all'
   const itemCount = folders.length + files.length
 
@@ -90,39 +91,45 @@ export function DriveContents({
             minWidth: 0,
           }}
         >
-          <Breadcrumbs
-            aria-label="Folder path"
-            sx={{
-              minWidth: 0,
-              '& .MuiBreadcrumbs-ol': { flexWrap: 'nowrap' },
-              '& .MuiBreadcrumbs-li': { minWidth: 0 },
-            }}
-          >
-            <Button
-              color="inherit"
-              onClick={() => onNavigate(null)}
-              sx={{ fontSize: { xs: 18, sm: 24 }, color: 'text.primary', whiteSpace: 'nowrap' }}
+          {term ? (
+            <Typography component="h1" sx={{ fontSize: { xs: 18, sm: 24 } }}>
+              Search results
+            </Typography>
+          ) : (
+            <Breadcrumbs
+              aria-label="Folder path"
+              sx={{
+                minWidth: 0,
+                '& .MuiBreadcrumbs-ol': { flexWrap: 'nowrap' },
+                '& .MuiBreadcrumbs-li': { minWidth: 0 },
+              }}
             >
-              My Drive
-            </Button>
-            {ancestors.map((folder) => (
               <Button
-                key={folder.id}
                 color="inherit"
-                onClick={() => onNavigate(folder.id)}
-                sx={{
-                  fontSize: { xs: 18, sm: 24 },
-                  color: 'text.primary',
-                  maxWidth: { xs: 130, sm: 260 },
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
+                onClick={() => onNavigate(null)}
+                sx={{ fontSize: { xs: 18, sm: 24 }, color: 'text.primary', whiteSpace: 'nowrap' }}
               >
-                {folder.name}
+                My Drive
               </Button>
-            ))}
-          </Breadcrumbs>
+              {ancestors.map((folder) => (
+                <Button
+                  key={folder.id}
+                  color="inherit"
+                  onClick={() => onNavigate(folder.id)}
+                  sx={{
+                    fontSize: { xs: 18, sm: 24 },
+                    color: 'text.primary',
+                    maxWidth: { xs: 130, sm: 260 },
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {folder.name}
+                </Button>
+              ))}
+            </Breadcrumbs>
+          )}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
             <ToggleButtonGroup
               exclusive
@@ -176,7 +183,7 @@ export function DriveContents({
               color="text.secondary"
               sx={{ display: { xs: 'none', sm: 'block' } }}
             >
-              {contents && `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
+              {displayed && `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -212,7 +219,7 @@ export function DriveContents({
           </Box>
         ) : (
           <>
-            {view === 'list' && contents && !empty && (
+            {view === 'list' && displayed && !empty && (
               <section aria-label="Items" style={{ marginTop: 20 }}>
                 <Box
                   sx={{
@@ -314,7 +321,7 @@ export function DriveContents({
                 )}
               </Box>
             )}
-            {!contents && error && (
+            {!displayed && error && (
               <Box sx={{ textAlign: 'center', pt: 6 }}>
                 <Button onClick={onRefresh}>Try again</Button>
                 <Button onClick={() => onNavigate(null)}>My Drive</Button>

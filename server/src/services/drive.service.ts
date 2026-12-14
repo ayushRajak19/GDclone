@@ -45,6 +45,15 @@ export async function listFolders() {
   return folders.map(publicFolder)
 }
 
+export async function searchDrive(query: string) {
+  const pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
+  const [folders, files] = await Promise.all([
+    Folder.find({ name: pattern }).sort({ name: 1, _id: 1 }).lean(),
+    StoredFile.find({ originalName: pattern }).sort({ createdAt: -1, _id: -1 }).lean(),
+  ])
+  return { folders: folders.map(publicFolder), files: files.map(publicFile) }
+}
+
 export async function contents(folderId: unknown) {
   const currentFolder = folderId == null ? null : await requireFolder(folderId)
   const parentId = currentFolder?._id ?? null

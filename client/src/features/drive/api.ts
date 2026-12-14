@@ -6,6 +6,7 @@ export type Folder = {
 }
 export type Pdf = { id: string; originalName: string; sizeBytes: number; createdAt: string }
 export type Contents = { currentFolder: Folder | null; folders: Folder[]; files: Pdf[] }
+export type SearchResults = Pick<Contents, 'folders' | 'files'>
 const base = '/api/v1'
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(base + path, options)
@@ -33,6 +34,7 @@ const json = (method: string, body: object): RequestInit => ({
 export const api = {
   folders: () => request<Folder[]>('/folders'),
   contents: (id: string | null) => request<Contents>(`/contents${id ? `?folderId=${id}` : ''}`),
+  search: (query: string) => request<SearchResults>(`/search?q=${encodeURIComponent(query)}`),
   create: (name: string, parentId: string | null) =>
     request<Folder>('/folders', json('POST', { name, parentId })),
   rename: (id: string, name: string) => request<Folder>(`/folders/${id}`, json('PATCH', { name })),

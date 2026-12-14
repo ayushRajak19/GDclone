@@ -4,7 +4,7 @@ A single-user Google Drive style app built with React, Material UI, Express, Mon
 
 ## Features
 
-Create, rename, and recursively delete nested folders. Navigate with a collapsible sidebar and breadcrumbs. Upload PDFs up to 10 MB, view their name, size, and date, then preview or download them. Search within the current folder, sort PDFs, and switch between list and grid views. The selected folder is stored in the URL. A saved theme toggle switches between light and dark layouts.
+Create, rename, and recursively delete nested folders. Navigate with a collapsible sidebar and breadcrumbs. Upload PDFs up to 10 MB, view their name, size, and date, then preview or download them. Search across Drive, sort PDFs, and switch between list and grid views. The selected folder is stored in the URL. A saved theme toggle switches between light and dark layouts.
 
 ## Prerequisites
 
